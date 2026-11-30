@@ -11,6 +11,10 @@ interface Props {
   onStart?: () => void;
   /** 경로 공유: 공유창을 열었으면 "shared", 링크를 복사했으면 "copied" */
   onShare?: () => Promise<"shared" | "copied" | "failed">;
+  /** 휴대폰에서 지도를 넓게 보이도록 요약만 보여 줌 (넓은 화면은 항상 전부) */
+  compact?: boolean;
+  /** 접힌 상태에서 "자세히 보기" */
+  onExpand?: () => void;
 }
 
 const pct = (x: number) => `${Math.round(x * 100)}%`;
@@ -61,7 +65,7 @@ function Card({ title, route, highlight }: { title: string; route: Route; highli
   );
 }
 
-export default function RouteResult({ safe, short, same, onStart, onShare }: Props) {
+export default function RouteResult({ safe, short, same, onStart, onShare, compact, onExpand }: Props) {
   const [shareState, setShareState] = useState<"idle" | "copied" | "failed">("idle");
   const share = async () => {
     if (!onShare) return;
@@ -86,25 +90,39 @@ export default function RouteResult({ safe, short, same, onStart, onShare }: Pro
         </p>
       )}
 
-      {onStart && (
+      <div className="mb-2 flex gap-2">
+        {onStart && (
+          <button
+            type="button"
+            onClick={onStart}
+            className="flex-1 rounded-2xl bg-safe py-3 text-sm font-bold text-bg shadow-[0_0_20px_rgba(52,211,153,0.25)] active:scale-[0.99]"
+          >
+            ▶ 안심 경로로 길 안내 시작
+          </button>
+        )}
+        {onShare && (
+          <button
+            type="button"
+            onClick={() => void share()}
+            aria-label="이 경로를 친구·가족에게 공유"
+            className="shrink-0 rounded-2xl border border-line px-3.5 py-3 text-sm font-bold active:scale-[0.99]"
+          >
+            {shareState === "copied" ? "✓ 복사됨" : shareState === "failed" ? "실패" : "🔗 공유"}
+          </button>
+        )}
+      </div>
+
+      {compact && onExpand && (
         <button
           type="button"
-          onClick={onStart}
-          className="mb-2 w-full rounded-2xl bg-safe py-3 text-sm font-bold text-bg shadow-[0_0_20px_rgba(52,211,153,0.25)] active:scale-[0.99]"
+          onClick={onExpand}
+          className="w-full py-1 text-center text-xs text-muted underline underline-offset-2 md:hidden"
         >
-          ▶ 안심 경로로 길 안내 시작
-        </button>
-      )}
-      {onShare && (
-        <button
-          type="button"
-          onClick={() => void share()}
-          className="mb-2 w-full rounded-2xl border border-line py-2.5 text-sm font-bold active:scale-[0.99]"
-        >
-          {shareState === "copied" ? "✓ 링크를 복사했어요" : shareState === "failed" ? "공유하지 못했어요" : "🔗 이 경로를 친구·가족에게 공유"}
+          두 경로 비교 · 조건 바꾸기 ▴
         </button>
       )}
 
+      <div className={compact ? "hidden md:block" : ""}>
       <div className="flex gap-2">
         <Card title="안심 경로" route={safe} highlight />
         {!same && <Card title="최단 경로" route={short} />}
@@ -146,6 +164,7 @@ export default function RouteResult({ safe, short, same, onStart, onShare }: Pro
         <a href="tel:112" className="shrink-0 rounded-xl bg-sos px-3 py-2 text-xs font-bold text-white">
           112 신고
         </a>
+      </div>
       </div>
     </div>
   );

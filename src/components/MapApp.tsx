@@ -144,6 +144,8 @@ export default function MapApp() {
   const night = nightOverride ?? nightNow;
   /** "어디로 가세요?"로 들어오면 도착지 검색칸에 바로 커서 */
   const [focusTo, setFocusTo] = useState(false);
+  // 휴대폰: 경로를 찾으면 아래 창을 접어 지도를 넓게 (펼치면 입력칸·두 경로 비교가 보임)
+  const [sheetOpen, setSheetOpen] = useState(false);
   const online = useSyncExternalStore(subscribeOnline, getOnline, getOnlineServer);
   /** 데이터를 못 받았을 때 안내 (다시 시도 버튼과 함께 보여 줌) */
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -267,6 +269,7 @@ export default function MapApp() {
     setFrom(null);
     setTo(null);
     setMessage(null);
+    setSheetOpen(false);
   };
 
   /** 좌표를 가장 가까운 길에 붙여서 출발/도착으로 지정 */
@@ -293,6 +296,7 @@ export default function MapApp() {
         return;
       }
       setMessage(null);
+      setSheetOpen(false);
       const p = { lat: g.lat[near.node], lng: g.lng[near.node], label, orig: { lat, lng } };
       if (field === "from") {
         setFrom(p);
@@ -391,6 +395,7 @@ export default function MapApp() {
   const swap = () => {
     setFrom(to);
     setTo(from);
+    setSheetOpen(false);
   };
 
   // 제보 근처 길의 비용 배수 (어두움·고장·불안은 안심 경로만, 공사는 모든 경로)
@@ -430,6 +435,8 @@ export default function MapApp() {
 
   // ---------- 길 안내 ----------
   const navActive = nav !== null;
+  const hasResult = !!(routes?.safe && routes.short);
+  const compact = hasResult && !sheetOpen;
   const line = useMemo(() => (routes?.safe ? buildLine(routes.safe) : null), [routes]);
   const lineRef = useRef<RouteLine | null>(null);
   useEffect(() => {
@@ -694,7 +701,7 @@ ${url}` : text);
         aria-label={mode === "route" ? "안심 경로 찾기" : "안전시설 보기"}
         className="absolute inset-x-0 bottom-0 z-[1000] p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] md:inset-x-auto md:bottom-auto md:left-0 md:top-16 md:w-[400px]"
       >
-        <div className="mx-auto max-h-[55dvh] max-w-xl overflow-y-auto rounded-3xl border border-line bg-panel/95 p-4 shadow-2xl backdrop-blur md:max-h-[calc(100dvh-5.5rem)]">
+        <div data-sheet className="mx-auto max-h-[55dvh] max-w-xl overflow-y-auto rounded-3xl border border-line bg-panel/95 p-4 shadow-2xl backdrop-blur md:max-h-[calc(100dvh-5.5rem)]">
           {reporting ? (
             <ReportPanel
               pos={reporting.pos}
@@ -838,8 +845,32 @@ ${url}` : text);
             />
           ) : (
             <>
+              {/* 휴대폰에서 접혔을 때: 출발 → 도착 한 줄 (누르면 펼침) */}
+              {compact && (
+                <div className="mb-1 flex items-center gap-2 md:hidden">
+                  <button
+                    type="button"
+                    onClick={() => setSheetOpen(true)}
+                    className="flex min-w-0 flex-1 items-center gap-1.5 rounded-xl border border-line px-3 py-2 text-left text-sm"
+                  >
+                    <span className="min-w-0 truncate">{from?.label}</span>
+                    <span aria-hidden className="shrink-0 text-muted">→</span>
+                    <span className="min-w-0 truncate font-bold">{to?.label}</span>
+                    <span aria-hidden className="ml-auto shrink-0 pl-1 text-xs text-muted">✎</span>
+                  </button>
+                  <button type="button" onClick={closeRouteMode} className="shrink-0 px-1 py-2 text-xs text-muted underline underline-offset-2">
+                    닫기
+                  </button>
+                </div>
+              )}
+              <div className={compact ? "hidden md:block" : ""}>
               <div className="mb-3 flex items-center justify-between">
                 <p className="text-sm font-bold">안심 경로 찾기</p>
+                {hasResult && (
+                  <button type="button" onClick={() => setSheetOpen(false)} className="-my-1 ml-auto mr-2 rounded-lg border border-line px-2 py-1 text-xs text-muted md:hidden">
+                    ▾ 지도 크게
+                  </button>
+                )}
                 <button type="button" onClick={closeRouteMode} className="-my-1 -mr-2 px-2 py-1.5 text-xs text-muted underline underline-offset-2">
                   닫기
                 </button>
@@ -909,6 +940,8 @@ ${url}` : text);
 
               <NightToggle night={night} auto={nightOverride === null} onToggle={() => setNightOverride(!night)} />
 
+              </div>
+
               {!graph && <p className="mt-3 text-xs text-muted">길 데이터를 불러오는 중…</p>}
               {routes?.failed && <p className="mt-3 text-sm text-danger">두 지점을 잇는 길을 찾지 못했어요.</p>}
               {routes && routes.safe && routes.short && (
@@ -918,6 +951,8 @@ ${url}` : text);
                   same={routes.same}
                   onStart={startNav}
                   onShare={shareRoute}
+                  compact={compact}
+                  onExpand={() => setSheetOpen(true)}
                 />
               )}
             </>

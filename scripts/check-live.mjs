@@ -84,11 +84,14 @@ try {
   await step("안심 경로 찾기 (전주)", async () => {
     await go(ROUTE);
     await waitFor(SUMMARY, 25000, "경로 요약 문장");
-    return `"${(await run(`return ${SUMMARY};`)).trim()}"`;
+    // 휴대폰에서는 결과 창이 접혀 지도가 넓게 보여야 함 (화면의 40% 이하)
+    const ratio = await run(`return document.querySelector('[data-sheet]').getBoundingClientRect().height / innerHeight;`);
+    if (ratio > 0.4) throw new Error(`결과 창이 화면의 ${Math.round(ratio * 100)}%를 가림`);
+    return `"${(await run(`return ${SUMMARY};`)).trim()}" · 결과 창 높이 화면의 ${Math.round(ratio * 100)}%`;
   });
 
   await step("경로 공유 링크", async () => {
-    await click("이 경로를 친구·가족에게 공유");
+    await click("🔗 공유");
     await waitFor(`window.__copied`, 5000, "복사된 링크");
     const c = await run(`return window.__copied;`);
     if (!c.includes("/?f=") || !c.includes("&t=")) throw new Error("링크 형식이 다름");

@@ -97,9 +97,12 @@ try {
 
   await go(ROUTE, "출발·도착을 고르면 안심 경로", "색깔 선 = 안심 경로(초록 밝음 → 빨강 어두움), 회색 점선 = 최단 경로");
   await waitFor(`document.querySelector('[aria-live=polite] p')`, 20000, "경로 결과");
-  await sleep(2500);
+  await sleep(4000);
+  // 휴대폰에서는 결과가 접힌 창으로 나옴 → 펼쳐서 두 경로 비교와 조건을 보여 줌
+  await click("두 경로 비교");
+  await sleep(600);
   await run(`document.querySelector('[aria-live=polite]')?.scrollIntoView({ block: 'start', behavior: 'smooth' });`);
-  await sleep(3500);
+  await sleep(3000);
 
   caption("안전 우선 정도를 고를 수 있어요", "조금 · 보통 · 최대 — 돌아가는 거리와 밝은 길 사이에서 선택");
   await radio("안전 우선 정도", "최대");

@@ -31,6 +31,14 @@ try {
   await run(`document.querySelector('[aria-live=polite]')?.scrollIntoView({ block: 'start' });`);
   await sleep(600);
   await shot("02-route.png");
+  // 2b) 펼친 창: 두 경로 비교
+  await click("두 경로 비교");
+  await sleep(500);
+  await run(`document.querySelector('[aria-live=polite]')?.scrollIntoView({ block: 'start' });`);
+  await sleep(500);
+  await shot("02b-route-compare.png");
+  await click("지도 크게");
+  await sleep(300);
 
   // 3) 길 안내 중 (출발 지점 근처를 걷는 중)
   await run(`window.__move(35.80683, 127.15065);`);

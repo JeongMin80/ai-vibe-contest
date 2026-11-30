@@ -403,9 +403,11 @@ export default function MapView({ data, graph, region, visible, from, to, safe, 
     if (short) bounds.extend(L.latLngBounds(short.segments.flatMap((s) => s.path)));
     // 패널에 가리지 않게 여백: 넓은 화면은 왼쪽 패널, 휴대폰은 아래쪽 패널만큼
     const wide = window.innerWidth >= 768;
+    // 휴대폰은 실제 아래 창 높이만큼 (접힌 창이면 지도가 그만큼 넓게 쓰임)
+    const sheet = document.querySelector("[data-sheet]")?.getBoundingClientRect().height ?? window.innerHeight * 0.55;
     map.fitBounds(bounds, {
       paddingTopLeft: wide ? [420, 40] : [24, 80],
-      paddingBottomRight: wide ? [40, 40] : [24, Math.round(window.innerHeight * 0.55) + 24],
+      paddingBottomRight: wide ? [40, 40] : [24, Math.round(sheet) + 32],
       maxZoom: 17,
     });
   }, [safe, short]);
