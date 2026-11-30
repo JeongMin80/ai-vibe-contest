@@ -16,9 +16,11 @@
 
 ## 화면
 
-| 첫 화면 | 안심 경로 비교 | 길 안내 | 가까운 안전한 곳 |
-|---|---|---|---|
-| ![첫 화면](docs/screenshots/01-home.png) | ![안심 경로](docs/screenshots/02-route.png) | ![길 안내](docs/screenshots/03-navigation.png) | ![주변](docs/screenshots/04-safe-nearby.png) |
+| 첫 화면 | 안심 경로 | 두 경로 비교 | 길 안내 | 가까운 안전한 곳 |
+|---|---|---|---|---|
+| ![첫 화면](docs/screenshots/01-home.png) | ![안심 경로](docs/screenshots/02-route.png) | ![두 경로 비교](docs/screenshots/02b-route-compare.png) | ![길 안내](docs/screenshots/03-navigation.png) | ![주변](docs/screenshots/04-safe-nearby.png) |
+
+휴대폰에서는 경로를 찾으면 결과 창이 접혀 지도가 넓게 보이고, "두 경로 비교 · 조건 바꾸기"를 누르면 펼쳐집니다.
 
 ## 핵심 기능
 
@@ -40,7 +42,7 @@
 
 ## AI로 만든 과정 (바이브 코딩)
 
-AI 코딩 도구 **Claude Code**와 함께 만들었습니다. 사람이 방향과 규칙을 정하고, AI가 **구현 → 자동 점검 → 화면 확인 → 배포 → 기록**을 한 바퀴로 28번 반복했습니다.
+AI 코딩 도구 **Claude Code**와 함께 만들었습니다. 사람이 방향과 규칙을 정하고, AI가 **구현 → 자동 점검 → 화면 확인 → 배포 → 기록**을 한 바퀴로 29번 반복했습니다.
 
 - [개발기록.md](개발기록.md): 단계마다 과정 · 문제 · 판단
 - [작업일지.md](작업일지.md): 루프마다 한 일 · 바뀐 파일 · 검증 · 커밋
