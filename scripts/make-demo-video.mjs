@@ -18,10 +18,10 @@ import { openEdge, sleep } from "./lib/edge.mjs";
 const SITE = (process.argv[2] ?? "https://hwanhangil.vercel.app").replace(/\/$/, "");
 const OUT_DIR = fileURLToPath(new URL("../docs/demo/", import.meta.url));
 
-// 시연 경로: 전북대 → 남서쪽 원룸촌 (앱의 "보통" 안전 우선 = 가중치 3)
-const FROM = [35.84663, 127.13391];
-const TO = [35.84, 127.125];
-const ROUTE = `/?f=${FROM.join(",")},전북대학교&t=${TO.join(",")},원룸촌&l=mid`;
+// 시연 경로: 첫 화면의 "예시 경로"와 같은 전주교대 → 한옥마을 (앱의 "보통" 안전 우선 = 가중치 3)
+const FROM = [35.8068, 127.1508];
+const TO = [35.8168, 127.1528];
+const ROUTE = `/?f=${FROM.join(",")},전주교육대학교&t=${TO.join(",")},한옥마을 은행로&l=mid`;
 
 // ---- 1) 걷는 경로 미리 계산 ----
 function walkPoints() {
@@ -107,6 +107,7 @@ try {
   await radio("안전 우선 정도", "보통");
   await sleep(2500);
 
+  await run(`window.__move(${WALK[0][0]}, ${WALK[0][1]});`);
   caption("길 안내 시작", "남은 거리 · 지금 걷는 길의 안전 정도 · 앞쪽 어두운 구간 예고");
   await click("길 안내 시작");
   await sleep(1500);

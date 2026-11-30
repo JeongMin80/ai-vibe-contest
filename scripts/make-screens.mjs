@@ -11,8 +11,8 @@ import { openEdge, sleep } from "./lib/edge.mjs";
 const SITE = (process.argv[2] ?? "https://hwanhangil.vercel.app").replace(/\/$/, "");
 const OUT = fileURLToPath(new URL("../docs/screenshots/", import.meta.url));
 
-// 시연 경로: 전북대 → 남서쪽 원룸촌
-const ROUTE = "/?f=35.84663,127.13391,%EC%A0%84%EB%B6%81%EB%8C%80%ED%95%99%EA%B5%90&t=35.8400,127.1250,%EC%9B%90%EB%A3%B8%EC%B4%8C&l=mid";
+// 시연 경로: 첫 화면의 "예시 경로"와 같은 전주교대 → 한옥마을 (낮·밤 모두 어두운 길 약 400m 줄임)
+const ROUTE = `/?${new URLSearchParams({ f: "35.8068,127.1508,전주교육대학교", t: "35.8168,127.1528,한옥마을 은행로", l: "mid" })}`;
 const GUNSAN = "/?f=35.94693,126.68034,%EA%B5%AD%EB%A6%BD%EA%B5%B0%EC%82%B0%EB%8C%80&t=35.9600,126.6950,%EB%82%98%EC%9A%B4%EB%8F%99&l=mid";
 
 mkdirSync(OUT, { recursive: true });
@@ -33,9 +33,10 @@ try {
   await shot("02-route.png");
 
   // 3) 길 안내 중 (출발 지점 근처를 걷는 중)
+  await run(`window.__move(35.80683, 127.15065);`);
   await click("길 안내 시작");
   await sleep(800);
-  await run(`window.__move(35.8458, 127.1326);`);
+  await run(`window.__move(35.80762, 127.15175);`);
   await sleep(2500);
   await shot("03-navigation.png");
 

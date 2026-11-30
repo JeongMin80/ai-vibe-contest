@@ -124,7 +124,7 @@ export default function AboutPage() {
         </li>
         <li className="rounded-xl border border-line bg-panel px-3 py-2.5">
           <b className="text-text">검증 전에는 배포하지 않기</b> — 기능 점검 8종을 통과해야 배포하고, 배포 뒤에는 실제 사이트를 휴대폰 크기로
-          자동 조작하는 17단계 점검으로 다시 확인합니다.
+          자동 조작하는 18단계 점검으로 다시 확인합니다.
         </li>
       </ul>
       <p className="mt-3 text-sm">

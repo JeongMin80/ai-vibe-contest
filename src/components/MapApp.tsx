@@ -90,6 +90,8 @@ export type Level = "low" | "mid" | "high";
 // 실험 근거: scripts/tune-weights.mjs (개발기록.md 참고)
 export const LEVEL_WEIGHT: Record<Level, number> = { low: 1.5, mid: 3, high: 12 };
 const LEVEL_LABEL: Record<Level, string> = { low: "조금", mid: "보통", high: "최대" };
+/** 첫 화면의 예시 경로 (낮·밤 모두 최단 경로보다 어두운 길이 약 400m 짧고 걷는 시간은 거의 같음) */
+const EXAMPLE_ROUTE = `/?${new URLSearchParams({ f: "35.8068,127.1508,전주교육대학교", t: "35.8168,127.1528,한옥마을 은행로", l: "mid" })}`;
 
 export default function MapApp() {
   const [data, setData] = useState<FacilityData | null>(null);
@@ -720,7 +722,7 @@ ${url}` : text);
             />
           ) : mode === "browse" ? (
             <>
-              {!onboarded && <Onboarding onDone={finishOnboarding} />}
+              {!onboarded && <Onboarding onDone={finishOnboarding} exampleHref={EXAMPLE_ROUTE} />}
 
               {/* 가장 먼저 할 일: 어디로 갈지 */}
               <button
@@ -773,6 +775,14 @@ ${url}` : text);
               >
                 ⚠ 어두운 곳·고장 난 가로등 제보하기{reports.length ? ` · 최근 ${reports.length}건` : ""}
               </button>
+
+              {/* 처음 온 사람(심사위원 포함)이 바로 차이를 볼 수 있는 예시: 낮·밤 모두 어두운 길 약 400m를 줄이는 경로 */}
+              <a
+                href={EXAMPLE_ROUTE}
+                className="mt-1 flex items-center justify-center gap-1.5 rounded-xl border border-safe/40 bg-safe/10 py-2 text-xs font-bold text-safe"
+              >
+                👀 예시로 먼저 보기 · 전주교대 → 한옥마을
+              </a>
 
               {/* 지도 표시: 작게 */}
               <div className="mt-3 flex items-center justify-between gap-2">

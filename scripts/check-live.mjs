@@ -72,6 +72,15 @@ try {
     return `결과 ${r.n}건, 저장·캐시 안 함(no-store)`;
   });
 
+  await step("첫 화면 예시 경로 버튼", async () => {
+    await go("/");
+    await click("예시로 먼저 보기");
+    await waitFor(SUMMARY, 25000, "예시 경로 요약 문장");
+    const sum = (await run(`return ${SUMMARY};`)).trim();
+    if (/이미/.test(sum)) throw new Error("예시인데 최단 경로와 같음: " + sum);
+    return `"${sum}"`;
+  });
+
   await step("안심 경로 찾기 (전주)", async () => {
     await go(ROUTE);
     await waitFor(SUMMARY, 25000, "경로 요약 문장");
